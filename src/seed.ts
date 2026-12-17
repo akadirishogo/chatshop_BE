@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
-import { Shop } from './models';
+import { Shop, ShopMember } from './models';
 
 const img = (seed: string, w: number, h: number) =>
   `https://picsum.photos/seed/${seed}/${w}/${h}`;
@@ -76,6 +76,54 @@ const shops = [
       { name: 'Wig install', priceNaira: 15000, imageUrl: img('wig1', 400, 400) },
     ],
   },
+
+  {
+    slug: 'sweet-crumbs',
+    name: 'Sweet Crumbs',
+    tagline: 'Doughnuts, cupcakes and party trays',
+    category: 'Bakery',
+    location: 'Abuja',
+    about: 'Small-batch baking for birthdays, weddings and office parties.',
+    plan: 'free',
+    coverUrl: img('crumbs-cover', 800, 450),
+    logoUrl: img('crumbs-logo', 200, 200),
+    products: [
+      { name: 'Doughnuts (box of 6)', priceNaira: 4500, imageUrl: img('dough1', 400, 400) },
+      { name: 'Party tray (30 pieces)', priceNaira: 20000, imageUrl: img('tray1', 400, 400) },
+    ],
+  },
+  {
+    slug: 'lagos-lace-house',
+    name: 'Lagos Lace House',
+    tagline: 'Premium lace and asoebi bundles',
+    category: 'Fashion',
+    location: 'Lagos',
+    about: 'Imported lace and coordinated asoebi sets for weddings and owambe.',
+    plan: 'premium',
+    premiumUntil: PREMIUM_UNTIL,
+    coverUrl: img('lacehouse-cover', 800, 450),
+    logoUrl: img('lacehouse-logo', 200, 200),
+    products: [
+      { name: 'French lace (5 yards)', priceNaira: 55000, imageUrl: img('french1', 400, 400) },
+      { name: 'Asoebi bundle (10 people)', priceNaira: 180000, imageUrl: img('asoebi1', 400, 400) },
+      { name: 'George wrapper set', priceNaira: 38000, imageUrl: img('george1', 400, 400) },
+    ],
+  },
+  {
+    slug: 'ibadan-greens',
+    name: 'Ibadan Greens',
+    tagline: 'Vegetables and spices from local farms',
+    category: 'Groceries',
+    location: 'Ibadan',
+    about: 'Weekly vegetable boxes and spice packs, delivered across Ibadan.',
+    plan: 'free',
+    coverUrl: img('greens-cover', 800, 450),
+    logoUrl: img('greens-logo', 200, 200),
+    products: [
+      { name: 'Weekly vegetable box', priceNaira: 7500, imageUrl: img('box1', 400, 400) },
+      { name: 'Spice pack', priceNaira: 2000, imageUrl: img('spice1', 400, 400) },
+    ],
+  },
 ];
 
 async function main() {
@@ -86,6 +134,20 @@ async function main() {
   for (const shop of shops) {
     await Shop.updateOne({ slug: shop.slug }, { $set: shop }, { upsert: true });
     console.log(`Seeded ${shop.slug}`);
+  }
+
+  // Optional: pre-invite a phone number as owner of the demo bakery
+  const ownerPhone = process.env.SEED_OWNER_PHONE; // must be in +234XXXXXXXXXX form
+  if (ownerPhone) {
+    const bakery = await Shop.findOne({ slug: 'demo-bakery' });
+    if (bakery) {
+      await ShopMember.updateOne(
+        { shopId: bakery._id, phone: ownerPhone },
+        { $set: { role: 'owner' } },cd
+        { upsert: true }
+      );
+      console.log(`Invited ${ownerPhone} as owner of demo-bakery`);
+    }
   }
 
   await mongoose.disconnect();

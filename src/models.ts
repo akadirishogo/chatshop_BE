@@ -65,6 +65,8 @@ const conversationSchema = new Schema(
     customerId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     lastMessage: String,
     lastMessageAt: Date,
+    unreadForCustomer: { type: Number, default: 0 },
+    unreadForShop: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
@@ -85,3 +87,28 @@ const messageSchema = new Schema(
 messageSchema.index({ conversationId: 1, createdAt: 1 });
 messageSchema.index({ conversationId: 1, clientId: 1 }, { unique: true });
 export const Message = model('Message', messageSchema);
+
+
+// One pending code per phone number. Re-requesting replaces it.
+const otpCodeSchema = new Schema({
+  phone: { type: String, required: true, unique: true },
+  codeHash: { type: String, required: true },
+  attempts: { type: Number, default: 0 },
+  sentAt: { type: Date, required: true },
+  expiresAt: { type: Date, required: true },
+});
+otpCodeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 }); // Mongo deletes expired codes
+export const OtpCode = model('OtpCode', otpCodeSchema);
+
+// Refresh tokens are stored hashed, so a database leak doesn't leak sessions.
+const refreshTokenSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    tokenHash: { type: String, required: true, unique: true },
+    expiresAt: { type: Date, required: true },
+  },
+  { timestamps: true }
+);
+refreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+refreshTokenSchema.index({ userId: 1 });
+export const RefreshToken = model('RefreshToken', refreshTokenSchema);
