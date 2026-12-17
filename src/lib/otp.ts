@@ -12,17 +12,17 @@ function hashCode(phone: string, code: string): string {
 }
 
 function generateCode(): string {
-  if (config.otpMode === 'dev') return DEV_CODE;
-  return crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
+  /* if (config.otpMode === 'dev') return DEV_CODE;
+  return crypto.randomInt(0, 1_000_000).toString().padStart(6, '0'); */
 }
 
 async function deliver(phone: string, code: string): Promise<void> {
-  if (config.otpMode === 'dev') {
+  /* if (config.otpMode === 'dev') {
     console.log(`[dev OTP] ${phone}: ${code}`);
     return;
   }
   // The SMS / WhatsApp provider plugs in here later.
-  throw new Error('No OTP provider configured');
+  throw new Error('No OTP provider configured'); */
 }
 
 export async function requestOtp(
